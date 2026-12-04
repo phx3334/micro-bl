@@ -4,7 +4,8 @@ WORKDIR /app
 
 # 先装依赖（利用层缓存，仅 package 文件变更时才重装）
 COPY package*.json ./
-RUN npm ci
+# npm 官方源在国内很慢，npmmirror 是阿里云维护的完整镜像
+RUN npm ci --registry=https://registry.npmmirror.com
 
 # 再拷贝源码并构建
 COPY . .

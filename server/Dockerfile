@@ -92,7 +92,9 @@ ENTRYPOINT ["/app/interaction"]
 # worker 直接启动二进制，不使用 entrypoint。
 # ---------------------------------------------------------------------------
 FROM base AS worker
-RUN apk add --no-cache ffmpeg
+# dl-cdn 从国内拉 111 个包要数小时，换阿里云 Alpine 镜像源
+RUN sed -i 's#https\?://dl-cdn.alpinelinux.org#https://mirrors.aliyun.com#g' /etc/apk/repositories \
+  && apk add --no-cache ffmpeg
 COPY --from=builder /src/server/configs /app/configs
 COPY --from=builder /out/worker /app/worker
 USER 10001:10001
