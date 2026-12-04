@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/segmentio/kafka-go"
 	"go.uber.org/zap"
@@ -104,6 +105,10 @@ func (p *Producer) writerForWrite() (*kafka.Writer, func(), error) {
 			// 等待所有 ISR 确认，弱一致的计数数据也尽量不丢
 			RequiredAcks: kafka.RequireAll,
 			Async:        false,
+			// kafka-go 默认 BatchTimeout=1s：单条同步发送要等满 1s 批超时才
+			// flush，视频详情每次播放量 +1 都会卡 1s（压测 p95=1008ms 的根因）。
+			// 10ms 足够攒出并发小批，又不把请求拖慢。
+			BatchTimeout: 10 * time.Millisecond,
 			// 首次写入未知 topic 时由 broker 自动创建，避免必须先手工建 topic
 			AllowAutoTopicCreation: true,
 		}
